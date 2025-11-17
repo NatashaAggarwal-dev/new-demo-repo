@@ -24,7 +24,7 @@ jobs:
             set -e
 
             echo "🔄 Pulling latest WordPress code..."
-            cd public_html/wordpress   # change to your path
+            cd public_html/wordpress/  # change to your path
 
             # Make sure repo exists (first time)
             if [ ! -d ".git" ]; then
