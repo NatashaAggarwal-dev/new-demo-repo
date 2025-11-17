@@ -42,8 +42,7 @@ jobs:
             git pull origin main
 
             echo "🧹 Setting correct permissions..."
-            sudo find . -type d -exec chmod 755 {} \;
-            sudo find . -type f -exec chmod 644 {} \;
+            
 
             echo "🔥 Deployment complete!"
           EOF
