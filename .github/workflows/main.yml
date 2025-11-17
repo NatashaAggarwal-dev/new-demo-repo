@@ -1,0 +1,49 @@
+name: Deploy WordPress to EC2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Decode EC2 SSH key
+        run: |
+          echo "${{ secrets.EC2_KEY }}" | base64 -d > ec2_key.pem
+          chmod 600 ec2_key.pem
+
+      - name: Deploy to EC2 WordPress Server
+        run: |
+          ssh -o StrictHostKeyChecking=no -i ec2_key.pem ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+            set -e
+
+            echo "🔄 Pulling latest WordPress code..."
+            cd public_html/wordpress   # change to your path
+
+            # Make sure repo exists (first time)
+            if [ ! -d ".git" ]; then
+              echo "Initializing git repo..."
+              git init
+              git remote add origin git@github.com:NatashaAggarwal-dev/new-demo-repo.git
+              git fetch --all
+              git checkout -b main
+            fi
+
+            echo "➡ Updating repo URL..."
+            git remote set-url origin git@github.com:NatashaAggarwal-dev/new-demo-repo.git
+
+            echo "📥 Pulling latest commit..."
+            git pull origin main
+
+            echo "🧹 Setting correct permissions..."
+            sudo find . -type d -exec chmod 755 {} \;
+            sudo find . -type f -exec chmod 644 {} \;
+
+            echo "🔥 Deployment complete!"
+          EOF
